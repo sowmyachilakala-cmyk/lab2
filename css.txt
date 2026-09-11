@@ -1,0 +1,388 @@
+MAVEN TASKS – STEPS AND COMMANDS
+================================
+
+1. CREATE A BASIC JAVA PROJECT USING MAVEN
+==========================================
+
+a) groupId, artifactId and version
+
+Example:
+
+groupId    = com.example
+artifactId = library-app
+version    = 1.0-SNAPSHOT
+
+These identify the Maven project uniquely.
+
+
+b) Where should Java source files be placed?
+
+Java source files should be placed in:
+
+src/main/java/
+
+Example:
+
+src/main/java/com/example/Main.java
+
+
+Test files should be placed in:
+
+src/test/java/
+
+
+c) Maven command to compile the project
+
+Command:
+
+mvn compile
+
+This compiles the Java source code and places the compiled .class files
+inside the target/ directory.
+
+
+d) Maven command to run tests
+
+Command:
+
+mvn test
+
+This compiles the project and runs the test cases.
+
+
+e) Where are generated JAR/WAR files placed?
+
+Generated JAR/WAR files are placed inside:
+
+target/
+
+Example:
+
+target/library-app-1.0-SNAPSHOT.jar
+
+or
+
+target/library-app-1.0-SNAPSHOT.war
+
+
+
+2. MULTI-MODULE MAVEN PROJECT
+=============================
+
+Project structure:
+
+library-parent/
+|
+|-- pom.xml
+|
+|-- library-core/
+|   |-- pom.xml
+|   `-- src/
+|
+`-- library-web/
+    |-- pom.xml
+    `-- src/
+
+
+a) What is a Maven multi-module project?
+
+A Maven multi-module project is a parent Maven project that contains
+multiple child Maven projects (modules).
+
+In this example:
+
+library-core = contains business logic
+
+library-web = contains Servlets/JSP and depends on library-core.
+
+
+b) Declare modules in parent pom.xml
+
+Inside the parent pom.xml, use:
+
+<modules>
+    <module>library-core</module>
+    <module>library-web</module>
+</modules>
+
+
+c) How will library-web use classes from library-core?
+
+Add library-core as a dependency inside library-web/pom.xml.
+
+Example:
+
+<dependency>
+    <groupId>com.example</groupId>
+    <artifactId>library-core</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+
+Now library-web can import and use classes from library-core.
+
+
+d) Maven command to build all modules
+
+Run this command from the parent project:
+
+mvn clean install
+
+This builds all modules according to their dependency order.
+
+
+e) Build order
+
+Since library-web depends on library-core:
+
+library-core
+     ↓
+library-web
+
+Maven first builds library-core.
+
+After library-core is successfully built, Maven builds library-web.
+
+Therefore:
+
+1. library-core is compiled, tested and packaged.
+2. library-core becomes available to library-web.
+3. library-web is then compiled, tested and packaged.
+
+
+
+3. MAVEN COMPILER PLUGIN
+========================
+
+Task:
+
+Configure Java source = 17
+Configure Java target = 17
+
+
+1. Where will you add the plugin?
+
+The Maven Compiler Plugin is added inside the <build> section
+of pom.xml.
+
+Example:
+
+<build>
+    <plugins>
+        <plugin>
+            <groupId>org.apache.maven.plugins</groupId>
+            <artifactId>maven-compiler-plugin</artifactId>
+            <version>3.13.0</version>
+            <configuration>
+                <source>17</source>
+                <target>17</target>
+            </configuration>
+        </plugin>
+    </plugins>
+</build>
+
+
+2. Difference between Maven dependency and Maven plugin
+
+DEPENDENCY:
+
+A dependency is a library required by the application.
+
+Example:
+
+JUnit is a dependency used for testing.
+
+Dependencies are normally declared inside:
+
+<dependencies>
+
+
+PLUGIN:
+
+A Maven plugin performs a build-related task.
+
+Examples:
+
+Compiler Plugin → compiles Java code
+
+Surefire Plugin → runs tests
+
+Plugins are normally declared inside:
+
+<build>
+    <plugins>
+
+
+3. During which lifecycle phase does compilation happen?
+
+Compilation happens during the:
+
+compile
+
+phase.
+
+Command:
+
+mvn compile
+
+
+
+4. PATCH FILE INTEGRATION WITH MAVEN
+===================================
+
+A teammate provides a .patch file containing a bug fix.
+
+Step 1: Go to the Maven project directory
+
+Command:
+
+cd library-app
+
+
+Step 2: Check the current Git status
+
+Command:
+
+git status
+
+
+Step 3: Apply the patch
+
+Command:
+
+git apply bug-fix.patch
+
+Replace bug-fix.patch with the actual patch filename.
+
+Example:
+
+git apply fix.patch
+
+
+Step 4: Check for conflicts
+
+If the patch applies successfully, Git will not report a conflict.
+
+Check:
+
+git status
+
+If there are conflicts, Git will show the affected files.
+
+You can also check whether the patch can be applied without actually
+changing the files:
+
+git apply --check bug-fix.patch
+
+
+Step 5: If conflicts occur
+
+Open the conflicted files and look for conflict markers:
+
+<<<<<<<
+your existing code
+=======
+patched code
+>>>>>>>
+
+Manually resolve the conflict.
+
+After resolving the conflict:
+
+git add <file-name>
+
+Example:
+
+git add src/main/java/com/example/Library.java
+
+
+Step 6: Verify the changes made by the patch
+
+Check changed files:
+
+git status
+
+View the changes:
+
+git diff
+
+You can also check the patch result using:
+
+git diff --check
+
+This checks for whitespace errors and other problems.
+
+
+Step 7: Build and package the updated Maven project
+
+Run:
+
+mvn clean package
+
+This will:
+
+1. Clean the previous build
+2. Compile the source code
+3. Run tests
+4. Package the application
+
+The generated JAR/WAR will be inside:
+
+target/
+
+
+Step 8: Check the generated file
+
+For a JAR project:
+
+target/library-app-1.0-SNAPSHOT.jar
+
+For a WAR project:
+
+target/library-app-1.0-SNAPSHOT.war
+
+
+Step 9: Add the patched changes to Git
+
+Command:
+
+git add .
+
+
+Step 10: Commit the patched changes
+
+Command:
+
+git commit -m "Apply bug fix patch"
+
+Suitable commit message:
+
+"Apply bug fix patch to library application"
+
+
+Step 11: Push the commit to GitHub
+
+Command:
+
+git push
+
+
+FINAL COMMAND SEQUENCE
+======================
+
+git status
+
+git apply bug-fix.patch
+
+git status
+
+git diff
+
+git diff --check
+
+mvn clean package
+
+git add .
+
+git commit -m "Apply bug fix patch"
+
+git push
