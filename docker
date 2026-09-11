@@ -1,0 +1,99 @@
+================================================
+       AI-OLMS DOCKER COMMANDS
+================================================
+
+1. Go to project folder
+
+cd "C:\Users\91630\Desktop\prac2\ai-olms"
+
+
+2. Check project files
+
+dir
+
+
+3. Build Docker image
+
+docker build -t ai-olms:latest .
+
+
+4. Check Docker images
+
+docker images
+
+
+5. Run Docker container
+
+docker run -d -p 8080:8080 ai-olms:latest
+
+
+6. Check running containers
+
+docker ps
+
+
+7. Check all containers
+
+docker ps -a
+
+
+8. Check container logs
+
+docker logs <container_id>
+
+
+9. Check port mapping
+
+docker port <container_id>
+
+
+10. Check WAR deployment inside Tomcat
+
+docker exec <container_id> ls /usr/local/tomcat/webapps/
+
+
+11. Login to Docker Hub
+
+docker login
+
+
+12. Tag image for Docker Hub
+
+docker tag ai-olms:latest bunny3107/ai-olms:latest
+
+
+13. Verify tag
+
+docker images
+
+
+14. Push image to Docker Hub
+
+docker push bunny3107/ai-olms:latest
+
+
+================================================
+BROWSER
+================================================
+
+http://localhost:8080
+
+================================================
+idhi docker ki
+FROM eclipse-temurin:17-jdk
+
+WORKDIR /app
+
+COPY target/library-management.jar app.jar
+
+EXPOSE 8080
+
+CMD ["java", "-jar", "app.jar"]
+//war file
+FROM tomcat:10-jdk17
+
+COPY target/library-management.war /usr/local/tomcat/webapps/library-management.war
+
+EXPOSE 8080
+
+CMD ["catalina.sh", "run"]
