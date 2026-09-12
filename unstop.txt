@@ -1,0 +1,184 @@
+Docker:
+
+
+a) - docker file (save this as Dockerfile)
+
+# Stage 1: Build the Maven application
+FROM maven:3.9-eclipse-temurin-17 AS build
+
+WORKDIR /app
+
+COPY . .
+
+RUN mvn clean package
+
+
+# Stage 2: Run using Tomcat
+FROM tomcat:10.1-jdk17
+
+RUN rm -rf /usr/local/tomcat/webapps/*
+
+COPY --from=build /app/target/AI-OLMS.war /usr/local/tomcat/webapps/ROOT.war
+
+EXPOSE 8080
+
+CMD ["catalina.sh", "run"]
+
+
+a) is done
+
+b)Write the Docker commands to: [4 Marks] 
+1. Build an image named ai-olms:latest. 
+2. Run the container in detached mode. 
+3. Map host port 8080 to container port 8080. 
+
+	1.answer-  docker build -t ai-olms:latest . (ai-olms is the given folder name so change your name accordingly)
+	
+
+	2.answer-  docker run -d ai-olms:latest
+
+	3.answer -  docker run -d -p 8080:8080 ai-olms:latest
+b) is done
+
+
+c) You run: 
+docker run -d -p 8080:8080 ai-olms:latest 
+but cannot access the application at: 
+http://localhost:8080 
+Write four troubleshooting checks/commands you would perform. [4 Marks]
+
+
+reasons:
+   1) Check whether the container is running
+   docker ps
+   If it isn't shown:
+   docker ps -a
+  
+
+  c)(2) Check container/Tomcat logs
+  docker logs <container-id>
+
+This can show Tomcat startup or application errors.
+
+
+
+c)3) Check port mapping
+docker ps
+
+Verify that you see something like:
+
+0.0.0.0:8080->8080/tcp
+
+Also check whether another application is already using port 8080.
+
+
+
+c)4) check whether Tomcat and the WAR are deployed
+
+ docker exec -it <container-id> ls -l /usr/local/tomcat/webapps/
+
+Verify that AI-OLMS.war or the deployed application directory exists
+
+
+c) is done
+
+
+d)3(d) Container Running but Browser Shows 404 Not Found
+
+1. Wrong URL / Context Path:
+Since the WAR file is named AI-OLMS.war, Tomcat normally deploys it with the context path /AI-OLMS. Therefore, try:
+http://localhost:8080/AI-OLMS/
+
+2. WAR File Not Copied:
+Verify that AI-OLMS.war exists inside Tomcat's webapps directory:
+docker exec -it <container-id> ls -l /usr/local/tomcat/webapps/
+
+3. Tomcat Deployment Failure:
+Check the container logs for WAR deployment or application errors:
+docker logs <container-id>
+
+4. WAR Not Properly Deployed/Extracted:
+Verify whether Tomcat has extracted the WAR into an AI-OLMS/ directory:
+docker exec -it <container-id> ls -l /usr/local/tomcat/webapps/
+
+If AI-OLMS.war and AI-OLMS/ are present, Tomcat has deployed the WAR.
+
+
+d) done
+
+
+
+
+
+
+
+2(a)
+git init                         → Initialize Git
+git status                       → Check status
+git add .                        → Stage all files
+git commit -m "Initial commit"   → Create commit
+git branch -M main               → Rename branch to main
+git remote add origin URL        → Connect GitHub
+git remote -v                    → Check remote
+git push -u origin main          → Push to GitHub
+
+2(b)
+git commit --amend -m "..."      → Correct latest commit/message
+
+2(c)
+git switch -c feature/name       → Create + switch to branch
+
+2(d)
+git restore filename             → Recover deleted file
+
+2(e)
+git switch feature/name          → Go to feature
+git merge main                   → Merge main
+git status                       → Find conflict
+[edit file]                      → Remove <<<< ==== >>>>
+git add filename                 → Mark conflict resolved
+git commit -m "Resolve..."       → Complete merge
+git push -u origin feature/name  → Push feature
+
+2(f)
+git restore --staged filename    → Unstage one file
+git restore --staged .           → Unstage all
+git status                       → Check staging
+.gitignore                       → Ignore unwanted files
+
+2(g)
+NOT PUSHED:
+git commit --amend -m "..."      → Correct latest commit
+
+ALREADY PUSHED:
+git revert HEAD                  → Safely undo latest commit
+git push                         → Push the revert
+
+
+
+
+1)pom.xml
+<project 
+xmlns="http://maven.apache.org/POM/4.
+0.0"
+xmlns:xsi="http://www.w3.org/2001/XML
+Schema-instance"
+xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.metro</groupId>
+    <artifactId>metro-reservation</artifactId>
+    <version>1.0</version>
+
+    <packaging>war</packaging>
+
+    <properties>
+        <maven.compiler.source>17</maven.compiler.source>
+        <maven.compiler.target>17</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+</project>
+
